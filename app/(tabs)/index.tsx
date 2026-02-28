@@ -1,98 +1,286 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+/**
+ * Galla (Cash Book) - Main Tab Screen
+ *
+ * The home screen of Sahaj Khata. Shows:
+ * - Balance header card (opening, running, inflow/outflow)
+ * - Today's transaction list with pull-to-refresh
+ * - Daily summary at the bottom
+ * - Floating action button to add new entries
+ * - Tap an entry for edit/delete options
+ */
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import React, { useCallback } from 'react';
+import {
+  Alert,
+  FlatList,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+import { GallaBalanceHeader } from '@/src/components/galla/GallaBalanceHeader';
+import { GallaDailySummary } from '@/src/components/galla/GallaDailySummary';
+import { TransactionRow } from '@/src/components/ui/TransactionRow';
+import { EmptyState } from '@/src/components/ui/EmptyState';
+import { useLiveGallaBalance } from '@/src/hooks/useLiveGallaBalance';
+import { useLiveGallaEntries } from '@/src/hooks/useLiveGallaEntries';
+import { gallaService } from '@/src/services/gallaService';
+import type { GallaEntry } from '@/src/services/gallaService';
+import { getToday, formatTime } from '@/src/utils/date';
+import { colors } from '@/src/theme/colors';
+import { fontFamily, fontWeight, fontSize, lineHeight } from '@/src/theme/typography';
+import { spacing, borderRadius } from '@/src/theme/spacing';
+
+export default function GallaScreen() {
+  const { t } = useTranslation('galla');
+  const { t: tCommon } = useTranslation('common');
+  const router = useRouter();
+  const today = getToday();
+
+  const {
+    openingBalance,
+    todaySummary,
+    runningBalance,
+    isLoading: isBalanceLoading,
+    refresh: refreshBalance,
+  } = useLiveGallaBalance();
+
+  const {
+    entries,
+    isLoading: isEntriesLoading,
+    refresh: refreshEntries,
+  } = useLiveGallaEntries(today);
+
+  const isRefreshing = isBalanceLoading || isEntriesLoading;
+
+  const handleRefresh = useCallback(async () => {
+    await Promise.all([refreshBalance(), refreshEntries()]);
+  }, [refreshBalance, refreshEntries]);
+
+  // Refresh data every time the screen regains focus (e.g. after adding an entry)
+  useFocusEffect(
+    useCallback(() => {
+      handleRefresh();
+    }, [handleRefresh]),
+  );
+
+  const handleAddEntry = useCallback(() => {
+    router.push('/galla/add-entry');
+  }, [router]);
+
+  const handleViewHistory = useCallback(() => {
+    router.push('/galla/history');
+  }, [router]);
+
+  const handleEntryPress = useCallback(
+    (entry: GallaEntry) => {
+      Alert.alert(
+        entry.description || entry.category || t('addEntry'),
+        `${entry.type === 'inflow' ? t('cashIn') : t('cashOut')}`,
+        [
+          {
+            text: tCommon('delete'),
+            style: 'destructive',
+            onPress: async () => {
+              try {
+                await gallaService.deleteGallaEntry(entry.id);
+                await handleRefresh();
+              } catch (error) {
+                console.error('[GallaScreen] Delete failed:', error);
+              }
+            },
+          },
+          {
+            text: tCommon('cancel'),
+            style: 'cancel',
+          },
+        ],
+      );
+    },
+    [t, tCommon, handleRefresh],
+  );
+
+  const renderEntry = useCallback(
+    ({ item }: { item: GallaEntry }) => (
+      <TransactionRow
+        type={item.type as 'inflow' | 'outflow'}
+        amount={item.amount}
+        description={item.description ?? undefined}
+        category={item.category ?? undefined}
+        contactName={undefined}
+        time={item.createdAt ? formatTime(item.createdAt) : ''}
+        onPress={() => handleEntryPress(item)}
+      />
+    ),
+    [handleEntryPress],
+  );
+
+  const keyExtractor = useCallback((item: GallaEntry) => item.id, []);
+
+  const ListHeaderComponent = useCallback(
+    () => (
+      <View>
+        {/* Balance Header Card */}
+        <GallaBalanceHeader
+          openingBalance={openingBalance}
+          runningBalance={runningBalance}
+          todayInflow={todaySummary.totalInflow}
+          todayOutflow={todaySummary.totalOutflow}
+          isLoading={isBalanceLoading}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        {/* Section header with History link */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>{tCommon('today')}</Text>
+          <TouchableOpacity onPress={handleViewHistory} activeOpacity={0.6}>
+            <Text style={styles.historyLink}>{t('history')}</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    ),
+    [
+      openingBalance,
+      runningBalance,
+      todaySummary,
+      isBalanceLoading,
+      tCommon,
+      t,
+      handleViewHistory,
+    ],
+  );
+
+  const ListEmptyComponent = useCallback(
+    () =>
+      isEntriesLoading ? null : (
+        <EmptyState message={t('noEntries')} icon="cash-register" />
+      ),
+    [isEntriesLoading, t],
+  );
+
+  const ListFooterComponent = useCallback(
+    () =>
+      entries.length > 0 ? (
+        <GallaDailySummary
+          totalInflow={todaySummary.totalInflow}
+          totalOutflow={todaySummary.totalOutflow}
+          net={todaySummary.net}
+        />
+      ) : null,
+    [entries.length, todaySummary],
+  );
+
+  return (
+    <SafeAreaView style={styles.safeArea} edges={['top']}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>{t('title')}</Text>
+      </View>
+
+      {/* Transaction List */}
+      <FlatList
+        data={entries}
+        renderItem={renderEntry}
+        keyExtractor={keyExtractor}
+        ListHeaderComponent={ListHeaderComponent}
+        ListEmptyComponent={ListEmptyComponent}
+        ListFooterComponent={ListFooterComponent}
+        contentContainerStyle={styles.listContent}
+        showsVerticalScrollIndicator={false}
+        refreshing={isRefreshing}
+        onRefresh={handleRefresh}
+      />
+
+      {/* Floating Action Button */}
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={handleAddEntry}
+        activeOpacity={0.8}
+        accessibilityLabel={t('addEntry')}
+        accessibilityRole="button"
+      >
+        <MaterialCommunityIcons name="plus" size={28} color={colors.white} />
+      </TouchableOpacity>
+    </SafeAreaView>
   );
 }
 
+// ---------------------------------------------------------------------------
+// Styles
+// ---------------------------------------------------------------------------
+
+const FAB_SIZE = 56;
+
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.primary,
+  },
+  header: {
+    backgroundColor: colors.primary,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
     alignItems: 'center',
-    gap: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  headerTitle: {
+    fontFamily: fontFamily.bold,
+    fontWeight: fontWeight.bold,
+    fontSize: fontSize.h2,
+    lineHeight: lineHeight.h2,
+    color: colors.textOnPrimary,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
+  listContent: {
+    backgroundColor: colors.background,
+    flexGrow: 1,
+    paddingBottom: FAB_SIZE + spacing.xl + spacing.md,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.sm,
+  },
+  sectionTitle: {
+    fontFamily: fontFamily.semiBold,
+    fontWeight: fontWeight.semiBold,
+    fontSize: fontSize.body,
+    lineHeight: lineHeight.body,
+    color: colors.text,
+  },
+  historyLink: {
+    fontFamily: fontFamily.medium,
+    fontWeight: fontWeight.medium,
+    fontSize: fontSize.bodySmall,
+    lineHeight: lineHeight.bodySmall,
+    color: colors.primary,
+  },
+  fab: {
     position: 'absolute',
+    bottom: spacing.xl,
+    right: spacing.md,
+    width: FAB_SIZE,
+    height: FAB_SIZE,
+    borderRadius: FAB_SIZE / 2,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...Platform.select({
+      ios: {
+        shadowColor: colors.black,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 6,
+      },
+      android: {
+        elevation: 8,
+      },
+    }),
   },
 });

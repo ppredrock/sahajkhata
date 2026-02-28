@@ -1,0 +1,21 @@
+{
+  "title": "Contacts",
+  "addContact": "Add Contact",
+  "supplier": "Supplier",
+  "customer": "Customer",
+  "both": "Both",
+  "name": "Name",
+  "phone": "Phone",
+  "type": "Type",
+  "notes": "Notes",
+  "paidThisMonth": "Paid This Month",
+  "receivedThisMonth": "Received This Month",
+  "pendingDues": "Pending Dues",
+  "lastTransaction": "Last Transaction",
+  "avgPurchase": "Avg. Purchase",
+  "sendReminder": "Send Reminder",
+  "shareLedger": "Share Ledger",
+  "noContacts": "No contacts yet",
+  "transactionHistory": "Transaction History",
+  "noTransactions": "No transactions yet"
+}

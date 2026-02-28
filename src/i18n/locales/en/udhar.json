@@ -1,0 +1,15 @@
+{
+  "title": "Udhar (Credit Book)",
+  "denaHai": "To Give",
+  "lenaHai": "To Receive",
+  "addEntry": "Add Entry",
+  "given": "Given",
+  "received": "Received",
+  "settled": "Settled",
+  "unsettled": "Unsettled",
+  "settleNow": "Settle Now",
+  "dueDate": "Due Date",
+  "totalDue": "Total Due",
+  "noEntries": "No credit entries",
+  "selectContact": "Select Contact"
+}

@@ -1,0 +1,15 @@
+{
+  "title": "उधार खाता",
+  "denaHai": "देना है",
+  "lenaHai": "लेना है",
+  "addEntry": "एंट्री करें",
+  "given": "दिया",
+  "received": "लिया",
+  "settled": "चुकता",
+  "unsettled": "बाकी",
+  "settleNow": "अभी चुकता करें",
+  "dueDate": "तारीख तक",
+  "totalDue": "कुल बाकी",
+  "noEntries": "कोई उधार नहीं",
+  "selectContact": "संपर्क चुनें"
+}

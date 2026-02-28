@@ -1,0 +1,15 @@
+{
+  "monthlySnapshot": "Monthly Snapshot",
+  "totalSales": "Total Sales",
+  "totalPurchases": "Total Purchases",
+  "totalExpenses": "Total Expenses",
+  "grossMargin": "Gross Margin",
+  "cashTrend": "Cash Trend",
+  "topSuppliers": "Top Suppliers",
+  "topCustomers": "Top Customers",
+  "transactions": "Transactions",
+  "noData": "No data for this month",
+  "totalInflow": "Total Inflow",
+  "totalOutflow": "Total Outflow",
+  "salesVsPurchases": "Sales vs Purchases"
+}

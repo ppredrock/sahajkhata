@@ -1,0 +1,21 @@
+{
+  "title": "संपर्क",
+  "addContact": "संपर्क जोड़ें",
+  "supplier": "सप्लायर",
+  "customer": "ग्राहक",
+  "both": "दोनों",
+  "name": "नाम",
+  "phone": "फोन",
+  "type": "प्रकार",
+  "notes": "नोट्स",
+  "paidThisMonth": "इस महीने चुकाया",
+  "receivedThisMonth": "इस महीने मिला",
+  "pendingDues": "बाकी रकम",
+  "lastTransaction": "आखिरी लेनदेन",
+  "avgPurchase": "औसत खरीद",
+  "sendReminder": "याद दिलाएं",
+  "shareLedger": "हिसाब भेजें",
+  "noContacts": "कोई संपर्क नहीं",
+  "transactionHistory": "लेनदेन की सूची",
+  "noTransactions": "कोई लेनदेन नहीं"
+}

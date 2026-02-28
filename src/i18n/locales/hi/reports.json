@@ -1,0 +1,15 @@
+{
+  "monthlySnapshot": "मासिक रिपोर्ट",
+  "totalSales": "कुल बिक्री",
+  "totalPurchases": "कुल खरीद",
+  "totalExpenses": "कुल खर्चे",
+  "grossMargin": "सकल मुनाफा",
+  "cashTrend": "कैश ट्रेंड",
+  "topSuppliers": "प्रमुख सप्लायर",
+  "topCustomers": "प्रमुख ग्राहक",
+  "transactions": "लेन-देन",
+  "noData": "इस महीने का कोई डेटा नहीं",
+  "totalInflow": "कुल आमद",
+  "totalOutflow": "कुल खर्चा",
+  "salesVsPurchases": "बिक्री बनाम खरीद"
+}
